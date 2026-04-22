@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Claude UI Design Prompt Format</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #09090f;
+    --surface: #111118;
+    --card: #15151f;
+    --border: rgba(255,255,255,0.07);
+    --accent1: #7c6cfc;
+    --accent2: #fc6cc8;
+    --accent3: #6cf0fc;
+    --accent4: #fcba6c;
+    --text: #f0eeff;
+    --muted: #7a78a0;
+    --tag-bg: rgba(124,108,252,0.12);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Background mesh */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 20%, rgba(124,108,252,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 90% 80%, rgba(252,108,200,0.09) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 60% 10%, rgba(108,240,252,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* ── TOP BADGE ── */
+  .resource-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .resource-bar span { color: var(--muted); }
+  .resource-bar a {
+    color: var(--accent3);
+    text-decoration: none;
+    padding: 4px 10px;
+    background: rgba(108,240,252,0.08);
+    border: 1px solid rgba(108,240,252,0.2);
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .resource-bar a:hover {
+    background: rgba(108,240,252,0.18);
+    color: #fff;
+  }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    padding: 6px 14px;
+    background: rgba(124,108,252,0.1);
+    border: 1px solid rgba(124,108,252,0.25);
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .eyebrow::before { content: '◆'; font-size: 8px; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent1) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── FORMAT BLOCK ── */
+  .format-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .format-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    background: rgba(255,255,255,0.025);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot-row { display: flex; gap: 7px; }
+  .dot-row span {
+    width: 11px; height: 11px; border-radius: 50%;
+  }
+  .dot-row span:nth-child(1) { background: #ff5f57; }
+  .dot-row span:nth-child(2) { background: #febc2e; }
+  .dot-row span:nth-child(3) { background: #28c840; }
+
+  .file-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .format-body {
+    padding: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .f-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+
+  .f-key {
+    color: var(--accent2);
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .f-val {
+    color: #c9c5ff;
+  }
+
+  .f-comment {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 11px;
+  }
+
+  .f-section {
+    color: var(--accent3);
+    font-weight: 600;
+    margin-top: 18px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .f-divider {
+    border: none;
+    border-top: 1px dashed rgba(255,255,255,0.06);
+    margin: 14px 0;
+  }
+
+  /* ── FIELD CARDS ── */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .field-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+  .field-card:hover { border-color: rgba(124,108,252,0.3); }
+
+  .field-icon {
+    font-size: 20px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .field-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .field-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .field-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    background: var(--tag-bg);
+    border: 1px solid rgba(124,108,252,0.2);
+    border-radius: 5px;
+    color: var(--accent1);
+  }
+
+  /* ── EXAMPLE FILLED ── */
+  .example-filled {
+    background: linear-gradient(135deg, rgba(124,108,252,0.07), rgba(252,108,200,0.05));
+    border: 1px solid rgba(124,108,252,0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .example-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid rgba(124,108,252,0.15);
+  }
+
+  .example-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent1);
+    letter-spacing: 0.1em;
+  }
+
+  .example-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    background: rgba(40, 200, 64, 0.12);
+    border: 1px solid rgba(40,200,64,0.25);
+    border-radius: 100px;
+    color: #28c840;
+  }
+
+  .example-body {
+    padding: 24px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: #d5d0ff;
+  }
+
+  .ex-key { color: var(--accent2); font-weight: 600; }
+  .ex-val { color: #e8e4ff; }
+  .ex-main { color: #fff; font-size: 14px; font-weight: 600; font-family: 'Syne', sans-serif; margin-bottom: 12px; }
+
+  /* ── TIPS TABLE ── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .tip-card {
+    padding: 16px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    border-left: 3px solid;
+  }
+
+  .tip-card:nth-child(1) { border-left-color: var(--accent1); }
+  .tip-card:nth-child(2) { border-left-color: var(--accent2); }
+  .tip-card:nth-child(3) { border-left-color: var(--accent3); }
+  .tip-card:nth-child(4) { border-left-color: var(--accent4); }
+  .tip-card:nth-child(5) { border-left-color: #a0fc6c; }
+  .tip-card:nth-child(6) { border-left-color: var(--accent2); }
+
+  .tip-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .tip-text {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .footer a { color: var(--accent1); text-decoration: none; }
+
+  /* copy button */
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 22px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    border: none;
+    border-radius: 100px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .copy-btn:hover { opacity: 0.85; transform: scale(1.03); }
+  .copy-btn:active { transform: scale(0.98); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Resource Bar -->
+  <div class="resource-bar">
+    <span>🔗 Tools used in reel</span>
+    <div class="dot"></div>
+    <a href="https://motionsites.ai/" target="_blank">motionsites.ai</a>
+    <div class="dot"></div>
+    <a href="https://labs.google/fx/tools/whisk" target="_blank">Google Whisk</a>
+    <div class="dot"></div>
+    <a href="https://claude.ai" target="_blank">claude.ai</a>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="eyebrow">Claude UI Design</div>
+    <h1>The Ultimate Prompt Format</h1>
+    <p class="subtitle">Copy this format, fill in your details, and drop it into Claude to generate stunning UI designs instantly.</p>
+  </div>
+
+  <!-- FORMAT BLOCK -->
+  <div class="section-label">Prompt Template</div>
+  <div class="format-card">
+    <div class="format-card-header">
+      <div class="dot-row">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="file-name">claude-ui-prompt.txt</div>
+    </div>
+    <div class="format-body">
+
+      <div class="f-line">
+        <span class="f-key">DESIGN TYPE :</span>
+        <span class="f-val">[Landing Page / Dashboard / Hero Section / Mobile App / SaaS UI / Portfolio / etc.]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">PROJECT NAME :</span>
+        <span class="f-val">[Your product / brand / app name]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">PURPOSE :</span>
+        <span class="f-val">[What this UI does — what action should users take?]</span>
+      </div>
+
+      <hr class="f-divider"/>
+
+      <div class="f-section">// Visual Identity</div>
+      <div class="f-line">
+        <span class="f-key">STYLE :</span>
+        <span class="f-val">[Glassmorphism / Neumorphism / Brutalist / Minimal / 3D / Retro / Futuristic / Bento / etc.]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">THEME :</span>
+        <span class="f-val">[Dark / Light / System / Custom — describe bg tone]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">COLOR PALETTE :</span>
+        <span class="f-val">[Primary + Accent + Background — e.g. "deep navy, electric violet, white text"]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">TYPOGRAPHY :</span>
+        <span class="f-val">[Display font feel + body font feel — e.g. "heavy editorial display + clean mono body"]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">MOOD / VIBE :</span>
+        <span class="f-val">[Luxury / Playful / Techy / Calm / Aggressive / Minimal / Bold / Soft / etc.]</span>
+      </div>
+
+      <hr class="f-divider"/>
+
+      <div class="f-section">// Layout & Content</div>
+      <div class="f-line">
+        <span class="f-key">SECTIONS :</span>
+        <span class="f-val">[List all sections — Hero, Navbar, Features, CTA, Testimonials, Footer, etc.]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">HEADLINE :</span>
+        <span class="f-val">[Main headline text — or say "generate a compelling one"]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">SUBHEADLINE :</span>
+        <span class="f-val">[Supporting text — or say "generate a relevant one"]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">CTA BUTTON :</span>
+        <span class="f-val">[Button label — e.g. "Get Started Free", "Try Now", "Book a Demo"]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">LAYOUT STYLE :</span>
+        <span class="f-val">[Centered / Left-aligned / Asymmetric / Bento Grid / Full-bleed / Split screen]</span>
+      </div>
+
+      <hr class="f-divider"/>
+
+      <div class="f-section">// Effects & Motion</div>
+      <div class="f-line">
+        <span class="f-key">BACKGROUND FX :</span>
+        <span class="f-val">[Gradient mesh / Animated blobs / Noise texture / Grid / Particles / None]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">ANIMATIONS :</span>
+        <span class="f-val">[Fade-in on load / Scroll reveal / Hover glow / Floating elements / Typing effect / etc.]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">SPECIAL EFFECTS :</span>
+        <span class="f-val">[Glassmorphism cards / Glow buttons / Blur layers / Grain overlay / Parallax / 3D tilt]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">CURSOR FX :</span>
+        <span class="f-val">[Custom cursor / Magnetic buttons / Trail effect / None]</span>
+      </div>
+
+      <hr class="f-divider"/>
+
+      <div class="f-section">// Technical Specs</div>
+      <div class="f-line">
+        <span class="f-key">DEVICE TARGET :</span>
+        <span class="f-val">[Desktop / Mobile / Both — fully responsive]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">TECH STACK :</span>
+        <span class="f-val">[HTML + CSS + JS / React + Tailwind / Vue / Next.js / Pure CSS]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">ICONS :</span>
+        <span class="f-val">[Lucide / Heroicons / Emoji / Custom SVG / None]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">IMAGES :</span>
+        <span class="f-val">[Use placeholder / Generate with CSS / Describe image concept]</span>
+      </div>
+
+      <hr class="f-divider"/>
+
+      <div class="f-section">// Extra Instructions</div>
+      <div class="f-line">
+        <span class="f-key">INSPIRATION :</span>
+        <span class="f-val">[Mention any site/brand you like — e.g. "Vercel-like", "Linear.app vibe", "Apple-esque"]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">AVOID :</span>
+        <span class="f-val">[Things you don't want — e.g. "no stock photo placeholders", "no purple gradients"]</span>
+      </div>
+      <div class="f-line">
+        <span class="f-key">OTHER NOTES :</span>
+        <span class="f-val">[Anything extra — accessibility, brand voice, placeholder text language, etc.]</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FIELDS EXPLAINED -->
+  <div class="section-label">What Each Field Does</div>
+  <div class="fields-grid">
+    <div class="field-card">
+      <span class="field-icon">🎨</span>
+      <div class="field-title">Style</div>
+      <div class="field-desc">Defines the visual language of the whole UI. This single word shapes everything.</div>
+      <div class="field-examples">
+        <span class="tag">Glassmorphism</span>
+        <span class="tag">Bento</span>
+        <span class="tag">Brutalist</span>
+        <span class="tag">3D</span>
+      </div>
+    </div>
+    <div class="field-card">
+      <span class="field-icon">🌈</span>
+      <div class="field-title">Color Palette</div>
+      <div class="field-desc">Don't just say "blue". Describe the full mood — primary, accent, and background tones.</div>
+      <div class="field-examples">
+        <span class="tag">deep navy + neon cyan</span>
+        <span class="tag">warm cream + gold</span>
+      </div>
+    </div>
+    <div class="field-card">
+      <span class="field-icon">✍️</span>
+      <div class="field-title">Typography</div>
+      <div class="field-desc">Font choices make or break a design. Describe the feel, not just the name.</div>
+      <div class="field-examples">
+        <span class="tag">bold editorial</span>
+        <span class="tag">elegant serif</span>
+        <span class="tag">futuristic mono</span>
+      </div>
+    </div>
+    <div class="field-card">
+      <span class="field-icon">✨</span>
+      <div class="field-title">Background FX</div>
+      <div class="field-desc">Sets the atmosphere. Animated backgrounds make static designs feel alive.</div>
+      <div class="field-examples">
+        <span class="tag">gradient mesh</span>
+        <span class="tag">floating blobs</span>
+        <span class="tag">noise texture</span>
+      </div>
+    </div>
+    <div class="field-card">
+      <span class="field-icon">⚡</span>
+      <div class="field-title">Animations</div>
+      <div class="field-desc">Tell Claude exactly what should move and how. This is what makes it feel premium.</div>
+      <div class="field-examples">
+        <span class="tag">scroll reveal</span>
+        <span class="tag">hover glow</span>
+        <span class="tag">typing effect</span>
+      </div>
+    </div>
+    <div class="field-card">
+      <span class="field-icon">💡</span>
+      <div class="field-title">Inspiration</div>
+      <div class="field-desc">Reference sites or brands you love. Claude understands design references perfectly.</div>
+      <div class="field-examples">
+        <span class="tag">Vercel-like</span>
+        <span class="tag">Linear.app vibe</span>
+        <span class="tag">Apple-esque</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILLED EXAMPLE -->
+  <div class="section-label">Filled Example</div>
+  <div class="example-filled">
+    <div class="example-header">
+      <span class="example-label">// REAL PROMPT EXAMPLE</span>
+      <span class="example-badge">✓ Ready to use</span>
+    </div>
+    <div class="example-body">
+      <div class="ex-main">Design a SaaS landing page for "Lumio" — an AI writing assistant</div>
+
+      <div><span class="ex-key">DESIGN TYPE :</span> <span class="ex-val">Landing Page (Hero + Features + CTA + Footer)</span></div>
+      <div><span class="ex-key">PURPOSE :</span> <span class="ex-val">Get visitors to sign up for a free trial</span></div>
+      <br/>
+      <div><span class="ex-key">STYLE :</span> <span class="ex-val">Glassmorphism with dark theme</span></div>
+      <div><span class="ex-key">THEME :</span> <span class="ex-val">Dark — near-black background (#08080f)</span></div>
+      <div><span class="ex-key">COLOR PALETTE :</span> <span class="ex-val">Deep navy + electric violet (#7c4dff) + soft white text</span></div>
+      <div><span class="ex-key">TYPOGRAPHY :</span> <span class="ex-val">Heavy display font for headline, clean sans-serif for body</span></div>
+      <div><span class="ex-key">MOOD :</span> <span class="ex-val">Futuristic, premium, minimal clutter</span></div>
+      <br/>
+      <div><span class="ex-key">HEADLINE :</span> <span class="ex-val">"Write 10x Faster with AI"</span></div>
+      <div><span class="ex-key">CTA BUTTON :</span> <span class="ex-val">"Start for Free — No Card Needed"</span></div>
+      <div><span class="ex-key">LAYOUT :</span> <span class="ex-val">Centered hero, 3-column bento feature grid below</span></div>
+      <br/>
+      <div><span class="ex-key">BACKGROUND FX :</span> <span class="ex-val">Animated gradient mesh + subtle noise texture overlay</span></div>
+      <div><span class="ex-key">ANIMATIONS :</span> <span class="ex-val">Fade + slide-up on load, scroll reveal for feature cards, glow on CTA hover</span></div>
+      <div><span class="ex-key">SPECIAL FX :</span> <span class="ex-val">Frosted glass cards, glowing violet CTA, blurred orbs in background</span></div>
+      <br/>
+      <div><span class="ex-key">DEVICE :</span> <span class="ex-val">Both — fully responsive</span></div>
+      <div><span class="ex-key">TECH STACK :</span> <span class="ex-val">HTML + CSS + Vanilla JS (single file)</span></div>
+      <div><span class="ex-key">INSPIRATION :</span> <span class="ex-val">Linear.app + Vercel — clean, dark, premium feel</span></div>
+      <div><span class="ex-key">AVOID :</span> <span class="ex-val">No stock images, no light theme, no cookie-cutter layouts</span></div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="section-label">Pro Tips for Better Results</div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-title">🎯 Be Hyper Specific</div>
+      <div class="tip-text">"Electric violet glow button" always beats "nice button". The more specific, the better the output.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">🌗 Always Set Your Theme</div>
+      <div class="tip-text">Explicitly say Dark or Light + give a hex background. Claude defaults to generic if you don't.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">✨ Name Your Effects</div>
+      <div class="tip-text">Glassmorphism, noise texture, grain overlay, parallax — naming them directly gets you exactly that effect.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">🔗 Use Reference Sites</div>
+      <div class="tip-text">Say "Vercel-like" or "Linear.app vibe". Claude understands design language from real references.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">⚙️ Lock the Tech Stack</div>
+      <div class="tip-text">Always say HTML+CSS+JS or React+Tailwind. Without this, Claude picks randomly.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-title">🚫 Add an Avoid List</div>
+      <div class="tip-text">Tell Claude what NOT to do. "No purple gradients, no stock photos" saves a lot of back-and-forth.</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>
+      Tools used in this workflow &nbsp;·&nbsp;
+      <a href="https://motionsites.ai/" target="_blank">motionsites.ai</a>
+      &nbsp;·&nbsp;
+      <a href="https://labs.google/fx/tools/whisk" target="_blank">labs.google/fx/tools/whisk</a>
+      &nbsp;·&nbsp;
+      <a href="https://claude.ai" target="_blank">claude.ai</a>
+    </p>
+    <p style="margin-top:8px; font-size:10px;">Copy the format above · Fill in your details · Paste into Claude · Get stunning UI</p>
+    <button class="copy-btn" onclick="copyPrompt()">⎘ Copy Prompt Template</button>
+  </div>
+
+</div>
+
+<script>
+function copyPrompt() {
+  const prompt = `DESIGN TYPE : [Landing Page / Dashboard / Hero Section / Mobile App / SaaS UI / Portfolio / etc.]
+PROJECT NAME : [Your product / brand / app name]
+PURPOSE : [What this UI does — what action should users take?]
+
+// Visual Identity
+STYLE : [Glassmorphism / Neumorphism / Brutalist / Minimal / 3D / Retro / Futuristic / Bento / etc.]
+THEME : [Dark / Light / System / Custom — describe bg tone]
+COLOR PALETTE : [Primary + Accent + Background — e.g. "deep navy, electric violet, white text"]
+TYPOGRAPHY : [Display font feel + body font feel — e.g. "heavy editorial display + clean mono body"]
+MOOD / VIBE : [Luxury / Playful / Techy / Calm / Aggressive / Minimal / Bold / Soft / etc.]
+
+// Layout & Content
+SECTIONS : [List all sections — Hero, Navbar, Features, CTA, Testimonials, Footer, etc.]
+HEADLINE : [Main headline text — or say "generate a compelling one"]
+SUBHEADLINE : [Supporting text — or say "generate a relevant one"]
+CTA BUTTON : [Button label — e.g. "Get Started Free", "Try Now", "Book a Demo"]
+LAYOUT STYLE : [Centered / Left-aligned / Asymmetric / Bento Grid / Full-bleed / Split screen]
+
+// Effects & Motion
+BACKGROUND FX : [Gradient mesh / Animated blobs / Noise texture / Grid / Particles / None]
+ANIMATIONS : [Fade-in on load / Scroll reveal / Hover glow / Floating elements / Typing effect / etc.]
+SPECIAL EFFECTS : [Glassmorphism cards / Glow buttons / Blur layers / Grain overlay / Parallax / 3D tilt]
+CURSOR FX : [Custom cursor / Magnetic buttons / Trail effect / None]
+
+// Technical Specs
+DEVICE TARGET : [Desktop / Mobile / Both — fully responsive]
+TECH STACK : [HTML + CSS + JS / React + Tailwind / Vue / Next.js / Pure CSS]
+ICONS : [Lucide / Heroicons / Emoji / Custom SVG / None]
+IMAGES : [Use placeholder / Generate with CSS / Describe image concept]
+
+// Extra Instructions
+INSPIRATION : [Mention any site/brand you like — e.g. "Vercel-like", "Linear.app vibe", "Apple-esque"]
+AVOID : [Things you don't want — e.g. "no stock photo placeholders", "no purple gradients"]
+OTHER NOTES : [Anything extra — accessibility, brand voice, placeholder text language, etc.]`;
+
+  navigator.clipboard.writeText(prompt).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = '⎘ Copy Prompt Template'; }, 2500);
+  });
+}
+</script>
+</body>
+</html>
